@@ -1,0 +1,46 @@
+# 守山 · 以 Game 为仓库根目录，保留 Unity 资源及全部 .meta。
+/.tools/
+/mvp/
+/tools/check-windows.cmd
+/Preview/
+/Shoushan/*
+!/Shoushan/Assets/
+!/Shoushan/Packages/
+!/Shoushan/ProjectSettings/
+
+# 只跟踪选定的角色母图和场景比例参考，避免提交构建、日志和交接包。
+/builds/*
+!/builds/ForgeStudy/
+/builds/ForgeStudy/*
+!/builds/ForgeStudy/long.png
+!/builds/ForgeStudy/Masters.png
+!/builds/ForgeStudy/heroes/
+/builds/ForgeStudy/heroes/*
+!/builds/ForgeStudy/heroes/raw-sheet-clean.png
+!/builds/ForgeStudy/heroes/pipeline-meta.json
+
+# 本地服务配置、外部参考与历史任务
+/Pacific-AI.md
+/DeepSeek-task.txt
+/DSH-START.md
+/analysis/功法/
+/*.pdf
+*.w3x
+*.zip
+*.7z
+*.rar
+*.log
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.keystore
+*.jks
+__pycache__/
+.vs/
+.idea/
+*.user
+*.suo
+*.csproj
+*.sln

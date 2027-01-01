@@ -1,0 +1,32 @@
+[
+  {
+    "id": "splash",
+    "name": "裂波",
+    "description": "首个目标周围的敌人额外受到35%溅射伤害"
+  },
+  {
+    "id": "heal",
+    "name": "回元",
+    "description": "首次命中回复3%最大生命"
+  },
+  {
+    "id": "armor",
+    "name": "破甲",
+    "description": "命中降低15%护甲，持续3秒"
+  },
+  {
+    "id": "echo",
+    "name": "回响",
+    "description": "每第3次施放追加一次50%威力的同招"
+  },
+  {
+    "id": "crit",
+    "name": "会心",
+    "description": "本招有20%概率造成双倍伤害"
+  },
+  {
+    "id": "loot",
+    "name": "聚财",
+    "description": "击杀多得1灵石，每秒最多3枚"
+  }
+]
