@@ -7,7 +7,7 @@ public static class CameraStudy {
     public static void Render(){
         EditorSceneManager.OpenScene("Assets/Gate.unity",OpenSceneMode.Single);
         var camera=Object.FindFirstObjectByType<Game>().GetComponent<Camera>();
-        string dir="../builds/ForgeStudy";
+        string dir="../builds/CameraStudy";
         Directory.CreateDirectory(dir);
 
         var image=new Texture2D(1920,1080,TextureFormat.RGB24,false);

@@ -5,7 +5,7 @@
 - 标题沿用原 Pacific AI Qwen 的 Title-Qwen.png 对应 TitleQwen.jpg。保留原图比例。
 - Skills-Qwen.png 与 Gear-Qwen.png 由 Pacific AI Qwen 按原创文字描述生成。游戏使用 Resources/SkillsQwen.png 与 GearQwen.png，分别按一行三列和三行四列采样。未上传第三方资源包。
 - Hero-Qwen.png 是本轮文字生成的三视图，仅作内部设计参考。实机帧为 SwordImmortal.cs 独立绘制。技能命中与闪避使用程序绘制。
-- DS 旧 UiPack.png 及其 meta 已移出 Resources，留在 builds/HarnessStudy/pre-ui-repair。以下候选包本轮均未接入。
+- DS 旧 UiPack.png 及其 meta 已移出 Resources，留在 .local/history/builds/HarnessStudy/pre-ui-repair。以下候选包本轮均未接入。
 
 ## 早期候选包与许可
 
@@ -18,4 +18,4 @@
 
 集成后单列实际用到的文件、作者、来源、许可、改动和署名。不要把候选清单当作已接入清单。
 ## M6.5 首期
-Resources/InkPaper.png、ArtCards.png、SwordsmanStudy.png 分别来自 builds/ForgeStudy 的 Ink.png、Triptych.png、heroes/raw-sheet-clean.png。原图由 Pacific AI Qwen 生成，人物经 Sprite Forge 去底。运行时截取白衣头像及三张菱形技能图标。没有使用参考游戏贴图。
+Resources/InkPaper.png、ArtCards.png、SwordsmanStudy.png 分别来自 references/ForgeStudy 的 Ink.png、Triptych.png、heroes/raw-sheet-clean.png。原图由 Pacific AI Qwen 生成，人物经 Sprite Forge 去底。运行时截取白衣头像及三张菱形技能图标。没有使用参考游戏贴图。

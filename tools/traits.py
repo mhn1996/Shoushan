@@ -42,8 +42,8 @@ def run(key):
         raise ValueError
     rows=json.loads(re.sub(r'^\x60{3}(?:json)?|\x60{3}$','',raw.strip()))
     check(rows,rules)
-    (ROOT/'traits-draft.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding='utf-8')
-    print('OK: traits-draft.json',result.get('usage',{}).get('total_tokens',''))
+    (ROOT/'docs/玩法/traits-draft.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding='utf-8')
+    print('OK: docs/玩法/traits-draft.json',result.get('usage',{}).get('total_tokens',''))
     return 0
 
 if __name__=='__main__':

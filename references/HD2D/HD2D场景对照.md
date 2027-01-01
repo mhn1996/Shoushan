@@ -1,6 +1,6 @@
 # 守山 · HD-2D 场景对照
 
-对照基线为 [山门实机](../builds/Unity/sword.png)、[南路](../builds/Unity/pass.png) 和 [松隐洞](../builds/Unity/check.png)。演讲稿为根目录 The Fusion of Nostalgia and Novelty in the Development of Octopath Traveler.pdf，页码按 PDF 从 1 起算。视频只核对了 B 站播放器的分时预览帧，时间为近似定位，不据此推断运镜、动画速度或作者具体实现。仅参考方法，资产保持原创。
+对照基线为 [山门实机](../实机基线/sword.png)、[南路](../实机基线/south.png) 和 [松隐洞](../实机基线/check.png)。演讲稿为同目录 The Fusion of Nostalgia and Novelty in the Development of Octopath Traveler.pdf，页码按 PDF 从 1 起算。视频只核对了 B 站播放器的分时预览帧，时间为近似定位，不据此推断运镜、动画速度或作者具体实现。仅参考方法，资产保持原创。
 
 ## 两组参照分别看什么
 

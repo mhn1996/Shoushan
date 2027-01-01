@@ -1,35 +1,31 @@
 # 守山 · 以 Game 为仓库根目录，保留 Unity 资源及全部 .meta。
 /.tools/
-/mvp/
-/tools/check-windows.cmd
-/Preview/
+/.local/
 /Shoushan/*
 !/Shoushan/Assets/
 !/Shoushan/Packages/
 !/Shoushan/ProjectSettings/
 
-# 只跟踪选定的角色母图和场景比例参考，避免提交构建、日志和交接包。
-/builds/*
-!/builds/ForgeStudy/
-/builds/ForgeStudy/*
-!/builds/ForgeStudy/long.png
-!/builds/ForgeStudy/Masters.png
-!/builds/ForgeStudy/court*.jpg
-!/builds/ForgeStudy/lineup.png
-!/builds/ForgeStudy/scene.png
-!/builds/ForgeStudy/heroes/
-/builds/ForgeStudy/heroes/*
-!/builds/ForgeStudy/heroes/raw-sheet-clean.png
-!/builds/ForgeStudy/heroes/pipeline-meta.json
+# 运行输出和本机试镜工具不入库
+/builds/
+/references/ForgeStudy/*
+!/references/ForgeStudy/long.png
+!/references/ForgeStudy/Masters.png
+!/references/ForgeStudy/court*.jpg
+!/references/ForgeStudy/lineup.png
+!/references/ForgeStudy/scene.png
+!/references/ForgeStudy/cards.png
+!/references/ForgeStudy/heroes/
+/references/ForgeStudy/heroes/*
+!/references/ForgeStudy/heroes/raw-sheet-clean.png
+!/references/ForgeStudy/heroes/pipeline-meta.json
 
-# 本地服务配置、外部参考与历史任务
-/Pacific-AI.md
-/DeepSeek-task.txt
-/DSH-START.md
-/*.pdf
+# 原始第三方包和服务配置保留在本机
+Pacific-AI.md
+*.pdf
 *.w3x
-!/疾星斩月.w3x
-!/The Fusion of Nostalgia and Novelty in the Development of Octopath Traveler.pdf
+!/references/地图/疾星斩月.w3x
+!/references/HD2D/The Fusion of Nostalgia and Novelty in the Development of Octopath Traveler.pdf
 *.zip
 *.7z
 *.rar

@@ -7,7 +7,7 @@ from traits import MODEL, ROOT
 
 TASK = ("为东方修仙游戏的六间修炼洞府各取一个三字地名，依次使用松、泉、竹、云、霜、月的意象。"
         "仅返回包含六个互不相同的中文字符串的 JSON 数组，无注释。")
-OUTPUT = ROOT / "analysis" / "洞府名候选.json"
+OUTPUT = ROOT / "docs" / "玩法" / "洞府名候选.json"
 
 def request(key):
     if not re.fullmatch(r"pk_[A-Za-z0-9_.-]+", key):
@@ -29,7 +29,7 @@ def request(key):
             all(re.fullmatch("[一-鿿]{3}", item) for item in names)):
         raise ValueError
     OUTPUT.write_text(json.dumps(names, ensure_ascii=False, indent=2),encoding="utf-8")
-    return "已保存到 analysis / 洞府名候选.json"
+    return "已保存到 docs / 玩法 / 洞府名候选.json"
 
 def main():
     key = os.environ.get("PACIFIC_AI_KEY","").strip()

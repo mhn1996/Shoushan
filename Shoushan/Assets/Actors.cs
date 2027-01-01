@@ -33,7 +33,7 @@ public sealed class Actors : MonoBehaviour {
         gameObject.AddComponent<MeshFilter>().sharedMesh=mesh;
         gameObject.AddComponent<MeshRenderer>().sharedMaterial=mat;
     }
-    // Cole Foster, Monster Anim Pack 1.1.0 (CC0). See analysis/MonsterAnim-LICENSE.txt.
+    // Cole Foster, Monster Anim Pack 1.1.0 (CC0). See references/ArtInbox/MonsterAnim-LICENSE.txt.
     void LoadMovement(string name,int start,bool attack=false){
         var sheet=new Texture2D(2,2);
         if(!sheet.LoadImage(Resources.Load<TextAsset>(name).bytes)||sheet.width!=448||sheet.height!=1280)
