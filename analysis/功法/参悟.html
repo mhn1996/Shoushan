@@ -1,0 +1,49 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>山门夜课 · 参悟试抽</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#ebe6cf;background:radial-gradient(ellipse at 50% 0,#24443f,transparent 75%),#0d191b;font:16px/1.65 "Songti SC",serif;min-height:100vh}main{width:min(960px,92%);margin:auto;padding:5vh 0}header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}small,aside,footer{font:14px/1.65 system-ui;color:#a2beb4}h1{letter-spacing:.14em;font-size:34px;margin:12px 0}h2{font-size:26px;margin:20px 0 4px}section{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0}button{font:inherit;cursor:pointer;color:inherit;background:#152827;border:1px solid #577069;padding:7px 16px;border-radius:5px}button:hover,button:focus-visible{border-color:#edcd88;background:#243d37}section button{text-align:left;padding:24px;display:flex;flex-direction:column;align-items:stretch;box-shadow:0 8px 25px #0002}b{color:#eac682}i{font-style:normal;color:#9dd8bf}p{margin:4px 0 22px}hr{border:0;border-top:1px solid #49625a;width:100%;margin:auto 0 16px}article{padding:12px 0;border-bottom:1px solid #38504c}footer{margin-top:26px}details{margin-top:16px}summary{cursor:pointer}@media(max-width:680px){section{grid-template-columns:1fr;gap:10px}section button{padding:14px}h2,p{margin:4px 0}hr{margin:8px 0}}
+</style><main><header><b>山 门 夜 课　 /　 参 悟 试 抽</b><button id="reset">重新开局</button></header><h1 id="level"></h1><aside id="hint"></aside><section id="choices"></section><header><b>已修功法</b><small id="slots"></small></header><div id="book"></div><footer><button id="reroll">换一批</button><span>仅演示选牌，数值暂定。点击已修功法查看效果。</span></footer></main>
+<script>
+const forms=[
+['引雷诀','每 3 秒落雷，依次弹向最多 4 名敌人。'],
+['破岳掌','每 5 次普攻，向前打出一道扇形气浪。'],
+['照影术','每 9 秒唤出一道剑影，连续刺击最近敌人 3 次。'],
+['寒潭印','每 5 秒，在敌人最密处凝冰，造成伤害并减速 2 秒。'],
+['回锋斩','受击后旋斩周围敌人。连续 4 秒未受击也会旋斩。'],
+['逐日剑','每 2 秒发出一柄飞剑，穿过最多 3 名敌人。'],
+['踏虚步','闪避落地时震伤周围敌人，命中后缩短闪避冷却 0.5 秒。'],
+['燃血指','每 3 秒消耗 2% 当前生命，重创血量最高的敌人。生命低于 25% 时免消耗。'],
+['镇妖钟','按 Q 震伤周围敌人，定身 2 秒。冷却 12 秒。']]
+const mods=[
+['蚀甲','命中使护甲降低 15%，持续 3 秒。'],
+['回春','首次命中时回复 3% 最大生命。'],
+['惊蛰','首个目标眩晕 0.6 秒，首领改为受到 20% 额外伤害。'],
+['碎玉','首个目标周围的敌人额外受到 35% 溅射伤害。'],
+['逐风','命中后移速提升 20%，持续 2 秒。'],
+['余响','每第 3 次施放，追加一次 50% 威力的同招。'],
+['聚灵','击杀时多得 1 灵石，每秒最多 3 枚。'],
+['断魂','对生命低于 30% 的目标额外造成 45% 伤害。'],
+['御气','命中后获得 4% 最大生命的护盾，持续 3 秒，不叠加。'],
+['疾攻','首次命中使普攻速度提高 15%，持续 2 秒。'],
+['积势','每击杀 10 名敌人，本招伤害提升 2%，最多提升 30%。'],
+['镇煞','命中使敌人攻击降低 12%，持续 3 秒。'],
+['灵犀','本招有 20% 概率造成双倍伤害。'],
+['缚影','首个目标被定身 1 秒，首领改为减速。'],
+['夺魄','首个目标额外损失当前生命的 3%，上限为本次直接伤害的 50%。']]
+const el=id=>document.getElementById(id),mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[j],a[i]]=[a[i],a[j]]}return a}
+let book,turn,roll,offers
+function start(){book=new Map;turn=1;roll=2;draw()}
+function draw(){
+const old=[...book.keys()],fresh=mix(forms.filter(f=>!book.has(f)))
+const picks=old.length===0?fresh.slice(0,3):old.length===4?mix(old).slice(0,3):mix([mix(old)[0],fresh[0],fresh[1]])
+offers=picks.map(f=>[f,mix(mods.filter(m=>!(book.get(f)||[]).includes(m)))[0]])
+el('level').textContent=turn>10?'本局参悟完成':'第 '+turn+' 次参悟'
+el('hint').textContent=turn>10?'展开下方功法，回顾本局组合。':old.length===4?'功法已满。选一招追加一条特效。':'三选一。新功法自带一条特效，再选同一招会追加特效。'
+el('reroll').textContent='换一批 · 剩 '+roll+' 次';el('reroll').disabled=!roll||turn>10
+el('slots').textContent=old.length+' / 4 招　·　'+(turn-1)+' / 10 次'
+el('book').innerHTML=old.map(f=>'<article><details><summary>'+f[0]+'　<i>'+book.get(f).map(m=>m[0]).join(' · ')+'</i></summary>'+f[1]+book.get(f).map(m=>'<br>'+m.join('　')).join('')+'</details></article>').join('')||'<aside>尚未习得功法</aside>'
+el('choices').replaceChildren()
+if(turn>10)return
+offers.forEach(([f,m],i)=>{const b=document.createElement('button');b.innerHTML='<small>'+(i+1)+'　'+(book.has(f)?'精修 · 保留原特效':'新悟')+'</small><h2>'+f[0]+'</h2><p>'+f[1]+'</p><hr><b>＋ '+m[0]+'</b><p>'+m[1]+'</p><small>选取此诀 →</small>';b.onclick=()=>{book.set(f,[...(book.get(f)||[]),m]);turn++;draw()};el('choices').append(b)})
+}
+el('reset').onclick=start;el('reroll').onclick=()=>{if(roll&&turn<=10){roll--;draw()}};start()
+</script></html>

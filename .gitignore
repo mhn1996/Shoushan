@@ -14,6 +14,9 @@
 /builds/ForgeStudy/*
 !/builds/ForgeStudy/long.png
 !/builds/ForgeStudy/Masters.png
+!/builds/ForgeStudy/court*.jpg
+!/builds/ForgeStudy/lineup.png
+!/builds/ForgeStudy/scene.png
 !/builds/ForgeStudy/heroes/
 /builds/ForgeStudy/heroes/*
 !/builds/ForgeStudy/heroes/raw-sheet-clean.png
@@ -23,7 +26,6 @@
 /Pacific-AI.md
 /DeepSeek-task.txt
 /DSH-START.md
-/analysis/功法/
 /*.pdf
 *.w3x
 *.zip

@@ -1,0 +1,20 @@
+# 守山
+
+Unity 6 URP 东方修仙守阵游戏。用 Unity 6000.0.23f1 打开 `Shoushan/`，主场景为 `Assets/Gate.unity`。运行时不需要在线模型。接手先看 [AGENTS.md](AGENTS.md)，再按任务选择下面的资料。
+
+## 第四阶段先认角色
+
+以图中**最左侧白衣剑修**为准。前两张是设计参考，最后一张是现有可玩版。
+
+| [修长版试镜](builds/ForgeStudy/long.png) | [造型母图](builds/ForgeStudy/Masters.png) | [现有战斗](analysis/实机基线/sword.png) |
+|---|---|---|
+| ![修长](builds/ForgeStudy/long.png) | ![母图](builds/ForgeStudy/Masters.png) | ![实机](analysis/实机基线/sword.png) |
+
+[三向样稿交付要求](analysis/PCode-04.md) · [透明参考](builds/ForgeStudy/heroes/raw-sheet-clean.png) · [动画与锚点细则](analysis/DSH-04-主角完整动画.md) · [美术来源与许可](analysis/ArtInbox/README.md)
+
+## 项目资料
+
+- [路线图](ROADMAP.md)、[场景概念图](concept/sect.png)、[银杏峰试镜](analysis/银杏峰试镜.md)、[HD-2D 场景对照](analysis/HD2D场景对照.md)。[机位对比](builds/ForgeStudy/) 有 30°、34°、36°、45° 四档。[实机基线](analysis/实机基线/) 是本次交接的固定快照，后续测试生成到本机 builds/Preview。
+- [地图机制分析](analysis/疾星斩月2.79.md)、[单位与波次](analysis/单位与波次.csv)、[练功房](analysis/练功房.csv)、[转生](analysis/转生.csv)、[功法数据与早期参悟原型](analysis/功法/)。原始参考数据与现行游戏数值有差异，以可玩版代码为准。
+- [M3](analysis/M3练功房.md)、[M4](analysis/M4长局.md)、[M5–M6](analysis/M5-M6.md)、[第五、六阶段预案](analysis/DSH-56-后续验收.md)。
+- 参考视频 [HD-2D 参考一](https://www.bilibili.com/video/BV1NSSbzKEfj/) 和 [参考二](https://www.bilibili.com/video/BV1CQV1zHEqK/)。原地图、SE 演讲 PDF、受限原素材包和带账户信息的服务文档仅留本机，仓库使用分析笔记与项目成品。
