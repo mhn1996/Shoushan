@@ -6,3 +6,5 @@
 *.unity -text
 *.prefab -text
 *.meta -text
+The[[:space:]]Fusion[[:space:]]of[[:space:]]Nostalgia[[:space:]]and[[:space:]]Novelty[[:space:]]in[[:space:]]the[[:space:]]Development[[:space:]]of[[:space:]]Octopath[[:space:]]Traveler.pdf filter=lfs diff=lfs merge=lfs -text
+疾星斩月.w3x filter=lfs diff=lfs merge=lfs -text

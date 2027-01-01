@@ -28,6 +28,8 @@
 /DSH-START.md
 /*.pdf
 *.w3x
+!/疾星斩月.w3x
+!/The Fusion of Nostalgia and Novelty in the Development of Octopath Traveler.pdf
 *.zip
 *.7z
 *.rar
