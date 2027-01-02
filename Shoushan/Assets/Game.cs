@@ -178,11 +178,11 @@ public sealed partial class Game : MonoBehaviour {
         Vector2 dir=(b0-a0).normalized,normal=new Vector2(-dir.y,dir.x);
         if(!battle.TryGround(start,run.cave,battle.Landing(start,run.cave),out var aWorld)||!battle.TryGround(end,run.cave,battle.Landing(end,run.cave),out var bWorld))return;
         float depth=Mathf.Min(battle.GroundScale(start,run.cave),battle.GroundScale(end,run.cave));
-        // The east study launches from the extended blade (44,20), pivot (24,39).
-        // Keep this point fixed through recovery. Hit timing and destination stay unchanged.
-        bool eastCast=actors && actors.EastFrame>=HeroEast.Cast && actors.EastFrame<HeroEast.Dash;
-        if(eastCast){
-            aWorld+=new Vector2(20,-19)*(SwordImmortal.Scale*battle.GroundScale(start,run.cave));
+        // Only the visual origin follows the casting pose, never the hit target.
+        int frame=actors?actors.HeroFrame:-1;
+        int key=frame%HeroMotion.Stride;
+        if(key>=HeroMotion.Cast&&key<HeroMotion.Dash){
+            aWorld+=HeroMotion.Launch(frame)*(SwordImmortal.Scale*battle.GroundScale(start,run.cave));
             dir=(bWorld-aWorld).normalized;
             normal=new Vector2(dir.y,-dir.x);
         }

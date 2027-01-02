@@ -7,9 +7,9 @@ public sealed class Actors : MonoBehaviour {
     readonly List<int> tris=new List<int>();
     readonly List<Defense.Mob> visible=new List<Defense.Mob>();
     readonly Mesh mesh=new Mesh();
-    Texture2D[] frames=new Texture2D[HeroEast.First];
-    HeroEast east;
-    internal int EastFrame {get;private set;}=-1;
+    Texture2D[] frames=new Texture2D[HeroMotion.First];
+    HeroMotion motion;
+    internal int HeroFrame {get;private set;}=-1;
     int trailTick;
     Texture2D atlas;
     Material mat;
@@ -28,21 +28,21 @@ public sealed class Actors : MonoBehaviour {
         LoadMovement("slime_acid",311);
         LoadMovement("slime_grape",335);
         LoadMovement("slime_honey",359);
-        if(HeroEast.Enabled)frames=HeroEast.Load(frames);
+        if(HeroMotion.Enabled)frames=HeroMotion.Load(frames);
         atlas=new Texture2D(2048,2048,TextureFormat.RGBA32,false);
         rects=atlas.PackTextures(frames,2,2048);
-        if(frames.Length>HeroEast.First){
+        if(frames.Length>HeroMotion.First){
             bool exact=true;
             for(int i=0;i<frames.Length;i++)
                 exact &= Mathf.RoundToInt(rects[i].width*atlas.width)==frames[i].width &&
                          Mathf.RoundToInt(rects[i].height*atlas.height)==frames[i].height;
             if(exact){
-                east=new HeroEast();
-                Debug.Log($"Hero C east active 20/20, lossless atlas {atlas.width}x{atlas.height}");
+                motion=new HeroMotion();
+                Debug.Log($"Hero C cardinal active 80/80, lossless atlas {atlas.width}x{atlas.height}");
             }else{
                 Debug.LogWarning("Hero C atlas scaled, using SwordImmortal");
-                for(int i=HeroEast.First;i<frames.Length;i++)Destroy(frames[i]);
-                System.Array.Resize(ref frames,HeroEast.First);
+                for(int i=HeroMotion.First;i<frames.Length;i++)Destroy(frames[i]);
+                System.Array.Resize(ref frames,HeroMotion.First);
                 rects=atlas.PackTextures(frames,2,2048);
             }
         }
@@ -93,7 +93,7 @@ public sealed class Actors : MonoBehaviour {
         if(!projection.TryScreen(lastFoot,out screen))screen=Vector2.zero;
     }
     void Draw(Vector2 q,int frame,float size,float hop,bool flip,bool shadow,bool cave,int kind=0){
-        bool study=frame>=HeroEast.First,hero=study||frame<20;
+        bool study=frame>=HeroMotion.First,hero=study||frame<20;
         float inset=study?5*size/32:frame>=23?4*size/32:0;
         float w=frames[frame].width*size/32*(flip?-1:1),h=frames[frame].height*size/32;
         var ground=projection.Ground(q,cave,projection.Landing(q,cave));
@@ -118,17 +118,18 @@ public sealed class Actors : MonoBehaviour {
     static readonly int[] Views={0,1,2,1,0,3,4,3};
     public static int Direction(Vector2 dir)=>Mathf.RoundToInt(Mathf.Atan2(dir.y,dir.x)*4/Mathf.PI)&7;
     static bool Mirror(int d)=>d>=3&&d<=5;
-    internal void ExportEast(){
-        if(east==null)return;
-        var sheet=new Texture2D(8*HeroEast.W,4*HeroEast.H,TextureFormat.RGBA32,false);
+    internal void ExportHero(string filename="hero-cardinal-frames"){
+        if(motion==null)return;
+        var sheet=new Texture2D(8*HeroMotion.W,16*HeroMotion.H,TextureFormat.RGBA32,false);
         sheet.SetPixels32(new Color32[sheet.width*sheet.height]);
-        int slot=HeroEast.First;
-        for(int row=0;row<HeroEast.Lengths.Length;row++)
-            for(int col=0;col<HeroEast.Lengths[row];col++)
-                sheet.SetPixels(col*HeroEast.W,(3-row)*HeroEast.H,HeroEast.W,HeroEast.H,frames[slot++].GetPixels());
-        sheet.Apply();Game.Preview(sheet,"hero-east-frames");Destroy(sheet);
+        int slot=HeroMotion.First;
+        for(int row=0;row<16;row++)
+            for(int col=0;col<HeroMotion.Lengths[row%4];col++)
+                sheet.SetPixels(col*HeroMotion.W,(15-row)*HeroMotion.H,HeroMotion.W,HeroMotion.H,frames[slot++].GetPixels());
+        sheet.Apply();Game.Preview(sheet,filename);Destroy(sheet);
     }
     public void ExportDirections(){
+        if(motion!=null){ExportHero("directions");return;}
         var sheet=new Texture2D(8*SwordImmortal.W,4*SwordImmortal.H,TextureFormat.RGBA32,false);
         for(int y=0;y<sheet.height;y++)for(int x=0;x<sheet.width;x++){
             int d=x/SwordImmortal.W,pose=3-y/SwordImmortal.H,u=x%SwordImmortal.W,v=y%SwordImmortal.H;
@@ -152,13 +153,13 @@ public sealed class Actors : MonoBehaviour {
         visible.Sort((a,b)=>a.pos.y.CompareTo(b.pos.y));
         int phase=g.tick/4%4;
         if(trailOwner!=g||trailCave!=g.cave||trailEndTick<=g.tick||trailTick>g.tick)trailOwner=null;
-        if(east!=null){
-            EastFrame=east.Sample(g,walking,facing,Direction(trailEnd-trailStart),trailOwner==null?0:trailEndTick-g.tick);
-            facing=east.Facing;
+        if(motion!=null){
+            HeroFrame=motion.Sample(g,walking,facing,Direction(trailEnd-trailStart),trailOwner==null?0:trailEndTick-g.tick);
+            facing=motion.Facing;
         }
         bool casting=g.fx.Count>0;
         int pose=casting?3:!walking?0:phase==1?1:phase==3?2:0;
-        if(east==null&&!walking&&casting){
+        if(motion==null&&!walking&&casting){
             var shot=g.fx[0];
             if(shot.to!=shot.from)facing=Direction(shot.to-shot.from);
         }
@@ -195,11 +196,11 @@ public sealed class Actors : MonoBehaviour {
                 int d=Direction(trailEnd-trailStart);
                 for(int i=0;i<3;i++){
                     if(trailEndTick-g.tick<=2*(2-i))continue;
-                    int echo=east!=null&&d==0?HeroEast.First+HeroEast.Dash+i:4*Views[d]+1;
-                    Draw(Vector2.Lerp(trailStart,trailEnd,i/3f),echo,SwordImmortal.Scale,0,Mirror(d),false,g.cave,3+i);
+                    int echo=motion!=null?HeroMotion.First+motion.Facing/2*HeroMotion.Stride+HeroMotion.Dash+i:4*Views[d]+1;
+                    Draw(Vector2.Lerp(trailStart,trailEnd,i/3f),echo,SwordImmortal.Scale,0,motion==null&&Mirror(d),false,g.cave,3+i);
                 }
             }
-            Draw(g.hero,EastFrame>=0?HeroEast.First+EastFrame:4*Views[facing]+pose,SwordImmortal.Scale,0,Mirror(facing),pass==0,g.cave);
+            Draw(g.hero,HeroFrame>=0?HeroMotion.First+HeroFrame:4*Views[facing]+pose,SwordImmortal.Scale,0,motion==null&&Mirror(facing),pass==0,g.cave);
         }
         mesh.Clear();mesh.SetVertices(points);mesh.SetUVs(0,uv);mesh.SetUVs(1,feet);mesh.SetTriangles(tris,0);
     }

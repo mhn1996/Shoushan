@@ -13,11 +13,11 @@ Unity 6 URP 东方修仙守阵游戏。用 Unity 6000.0.23f1 打开 `Shoushan/`�
 | `builds/Unity/` | 本机构建，启动 Shoushan.exe。重建用 `tools/build-unity.cmd` |
 | `.local/` | 本机服务说明和历史归档，不同步到 Git |
 
-## 第四阶段先认角色
+## 第四阶段主角动画
 
-当前选定 **C 版白衣剑修**，见[三向样稿与场景合成](art/hero-v2/c/README.md)。下表保留早期造型与实机对照。
+当前使用 **C 版白衣剑修**，四向动画、八向移动。见[四向动作与试玩](art/hero-v2/c/README.md)。下表保留早期造型与实机对照。
 
-| [修长版试镜](references/ForgeStudy/long.png) | [造型母图](references/ForgeStudy/Masters.png) | [现有战斗](references/实机基线/sword.png) |
+| [修长版试镜](references/ForgeStudy/long.png) | [造型母图](references/ForgeStudy/Masters.png) | [早期战斗](references/实机基线/sword.png) |
 |---|---|---|
 | ![修长](references/ForgeStudy/long.png) | ![母图](references/ForgeStudy/Masters.png) | ![实机](references/实机基线/sword.png) |
 

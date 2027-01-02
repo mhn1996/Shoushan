@@ -6,9 +6,4 @@ if not exist "builds\Unity\Shoushan.exe" (
     pause
     exit /b 1
 )
-if not exist "art\hero-v2\c\east.png" (
-    echo Missing art\hero-v2\c\east.png
-    pause
-    exit /b 1
-)
-start "" "builds\Unity\Shoushan.exe" -heroC -logFile "%CD%\builds\hero-play.log"
+start "" "builds\Unity\Shoushan.exe" -logFile "%CD%\builds\hero-play.log"
