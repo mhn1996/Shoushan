@@ -15,13 +15,13 @@ Unity 6 URP 东方修仙守阵游戏。用 Unity 6000.0.23f1 打开 `Shoushan/`�
 
 ## 第四阶段先认角色
 
-以图中**最左侧白衣剑修**为准。前两张是设计参考，最后一张是现有可玩版。
+当前选定 **B 版白衣剑修**，见[三向样稿与场景合成](art/hero-v2/compact/README.md)。下表保留早期造型与实机对照。
 
 | [修长版试镜](references/ForgeStudy/long.png) | [造型母图](references/ForgeStudy/Masters.png) | [现有战斗](references/实机基线/sword.png) |
 |---|---|---|
 | ![修长](references/ForgeStudy/long.png) | ![母图](references/ForgeStudy/Masters.png) | ![实机](references/实机基线/sword.png) |
 
-[三向样稿交付要求](docs/角色样稿验收.md) · [透明参考](references/ForgeStudy/heroes/raw-sheet-clean.png) · [动画与锚点细则](docs/主角动画规范.md) · [美术来源与许可](references/ArtInbox/README.md)
+[三向造型验收记录](docs/角色样稿验收.md) · [透明参考](references/ForgeStudy/heroes/raw-sheet-clean.png) · [动画与锚点细则](docs/主角动画规范.md) · [美术来源与许可](references/ArtInbox/README.md)
 
 ## 项目资料
 

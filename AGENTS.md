@@ -6,7 +6,7 @@
 
 Unity 6000.0.23f1 + URP 17.0.3，唯一工程 Shoushan/，场景 Assets/Gate.unity。Windows x64。五分钟与十六分钟模式均可玩。M6.5 已接入水墨 UI、统一楷体和 34° 透视。保留原标题、左上头像、白衣青剑、现有战斗数值和全部回归，暂停 M7。
 
-第四阶段先看 references/ForgeStudy/long.png 和 Masters.png 最左侧白衣剑修。Pacific Code 首版 160 帧造型未通过，未接入游戏。先按 docs/角色样稿验收.md 交三向立姿，通过再按 docs/主角动画规范.md 扩八向，后续见 docs/特效与试玩.md。当前 SwordImmortal 仍是五视向加镜像、四姿势，保留作回退。Actors.cs 中 0..19 为旧主角，20..382 为怪物。不要把试镜合成图当成实机。
+第四阶段已确认 art/hero-v2/compact/ 的 B 版白衣剑修，约 3.2 头身，可见高 35 像素。保留萌系眉眼、紫黑高马尾、金冠、白袍和左手青剑。三向立姿已通过，下一步按 docs/主角动画规范.md 先做朝右动作，再扩八向。当前 SwordImmortal 仍是五视向加镜像、四姿势，保留作回退。Actors.cs 中 0..19 为旧主角，20..382 为怪物。不要把试镜合成图当成实机。
 
 Game.cs、BattleProjection.cs、Actors.cs 共用主相机投影。俯角 34°、垂直 FOV 22°、距离 38。Lens.shader 读取主相机深度，F2 看景退出后恢复战斗机位。详见 docs/镜头规范.md。旧横跨全屏条带由 CourtBuilder.Rail 坐标错误引起，已修复。未经确认不重烘地图，不单独还原烘焙场景或网格。
 
@@ -18,7 +18,7 @@ Game.cs、BattleProjection.cs、Actors.cs 共用主相机投影。俯角 34°、
 
 ## 协作与资料
 
-- 私有仓库 mhn1996/Shoushan。main 为验收基线，Pacific Code 在 feature/hero-animation 提交样稿，Codex 拉回独立目录复核后再合并。上次 Pacific Code 无法解析 GitHub 域名，尚未验证私库授权。用户允许通过其 Game 会话指派任务，不传密钥、受限原包或无关资料。
+- 私有仓库 mhn1996/Shoushan。main 为验收基线，Codex 直接在 feature/hero-animation 制作，验收后再合并。停止使用 Pacific Code。
 - 原地图和 SE 演讲 PDF 通过 Git LFS 保存于 references/地图/ 和 references/HD2D/，仅供研究，禁止打进客户端。实机对照看 references/实机基线/。素材记录看 references/ArtInbox/README.md。
 - .local/ 仅在本机。旧 Godot 源码、BeforeHarness、CodexBefore、HarnessStudy、DSH34 源码备份在 .local/history/，保留回滚用。不要重跑旧制图脚本。Forge 环境在 .tools/forge-env/Scripts/python.exe。本机 Pacific AI 文档在 .local/Pacific-AI.md。不要输出或提交凭据。已有场景素材无需重复生成，付费调用遵循用户授权。
 
