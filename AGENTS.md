@@ -6,7 +6,9 @@
 
 Unity 6000.0.23f1 + URP 17.0.3，唯一工程 Shoushan/，场景 Assets/Gate.unity。Windows x64。五分钟与十六分钟模式均可玩。M6.5 已接入水墨 UI、统一楷体和 34° 透视。保留原标题、左上头像、白衣青剑、现有战斗数值和全部回归，暂停 M7。
 
-第四阶段已确认 art/hero-v2/c/ 的 C 版白衣剑修，约 2.7 头身，可见高 35 像素。保留萌系眉眼、紫黑高马尾、金冠、白袍和左手青剑。三向立姿与右向待机已通过。现采用四向动画、八向移动。普通启动使用 Resources/HeroC.bytes 的 80 帧，tools/play-hero-c.cmd 试玩，-reviewHeroC 自动验收，-legacyHero 回退 SwordImmortal。动画见 art/hero-v2/c/cardinal.gif，检查动作后再做第五阶段。Actors.cs 中 0..19 为旧主角，20..382 为怪物。不要把试镜合成图当成实机。
+第四阶段已确认 art/hero-v2/c/ 的 C 版白衣剑修，约 2.7 头身，可见高 35 像素。保留萌系眉眼、紫黑高马尾、金冠、白袍和左手青剑。三向立姿与右向待机已通过。现采用四向动画、八向移动。普通启动使用 Resources/HeroC.bytes 的 80 帧，tools/play-hero-c.cmd 试玩，-reviewHeroC 自动验收，-legacyHero 回退 SwordImmortal。动画见 art/hero-v2/c/cardinal.gif，正背面步态已收窄。Actors.cs 中 0..19 为旧主角，20..382 为怪物。不要把试镜合成图当成实机。
+
+第五阶段首版已接入。CombatEffects.cs 使用独立的命中余光记录，InterfaceMotion.cs 使用界面时钟。普通启动默认启用，-classicFx 对照旧战斗特效，-reviewFX -fxClip 跑特效验收。特效实机记录和未测项见 docs/特效与试玩.md，素材许可见 references/ArtInbox/README.md。下一步先由用户试玩复核，不自动进入第六阶段。
 
 Game.cs、BattleProjection.cs、Actors.cs 共用主相机投影。俯角 34°、垂直 FOV 22°、距离 38。Lens.shader 读取主相机深度，F2 看景退出后恢复战斗机位。详见 docs/镜头规范.md。旧横跨全屏条带由 CourtBuilder.Rail 坐标错误引起，已修复。未经确认不重烘地图，不单独还原烘焙场景或网格。
 

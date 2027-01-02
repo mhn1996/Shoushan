@@ -19,6 +19,11 @@ SubShader {
     return o;
  }
  half4 frag(V i):SV_Target{
+    if(i.uv.z>5.5){
+        half4 body=tex2D(_MainTex,i.uv.xy);
+        half3 color=i.uv.z>7.5?half3(1,.83,.28):i.uv.z>6.5?half3(1,.48,.24):half3(.91,.97,1);
+        return half4(lerp(body.rgb*i.tint,color,.33),body.a);
+    }
     if(i.uv.z>2.5){
         half4 echo=tex2D(_MainTex,i.uv.xy);
         return half4(lerp(half3(.07,.77,.68),echo.rgb,.38),echo.a*(i.uv.z-2)*.16);

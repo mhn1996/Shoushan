@@ -126,14 +126,15 @@ public sealed partial class Game {
     static readonly Rect Reroll=new Rect(251,473,458,44);
     bool CardInput(Vector2 pointer){
         for(int s=0;s<3;s++){
-            if(LockButton(s).Contains(pointer)){run.Lock(s);return true;}
+            if(LockButton(s).Contains(pointer)){LockOffer(s);return true;}
             if(Card(s).Contains(pointer)&&pointer.y<419){run.Choose(s);return true;}
         }
-        if(Reroll.Contains(pointer)){run.Wash();return true;}
+        if(Reroll.Contains(pointer)){WashOffers();return true;}
         return false;
     }
     static readonly string[] Descriptions={"近身御剑 · 逐级增加剑数","远距轰击三名敌人","范围伤害 · 减速群妖"};
     void DrawCards(Defense g){
+        StartCards(g);
         GUI.DrawTexture(new Rect(0,0,960,540),paper,ScaleMode.ScaleAndCrop);
         Brush(397,2,156,34,"参 悟",Soot);
         Box(529,14,17,29,Seal);
@@ -172,6 +173,7 @@ public sealed partial class Game {
             }
             Box(lockKey.x,lockKey.y,lockKey.width,lockKey.height,keep?Seal:lockHover?Hex("486358"):Hex("293934"));
             Text(lockKey.x,417,lockKey.width,keep?$"已锁定 · {"ZXC"[s]} 解锁":$"{"ZXC"[s]}  锁定",15,keep||lockHover?Ivory:Gold);
+            CardMotion(s,card,keep);
         }
         bool enough=g.stones>=Defense.WashCost;
         WashBand(Reroll.x,Reroll.y,Reroll.width,Reroll.height,!enough);

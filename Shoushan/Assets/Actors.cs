@@ -141,7 +141,7 @@ public sealed class Actors : MonoBehaviour {
         Game.Preview(sheet,"directions");
         Destroy(sheet);
     }
-    public void Render(Defense g,bool walking,int facing){
+    public void Render(Defense g,bool walking,int facing,bool feedback=true){
         points.Clear();uv.Clear();feet.Clear();tris.Clear();visible.Clear();
         foreach(var m in g.Active){
             if(m.entry>g.tick)continue;
@@ -165,6 +165,10 @@ public sealed class Actors : MonoBehaviour {
         }
         for(int pass=0;pass<2;pass++){
             foreach(var m in visible){
+                int age=g.tick-m.hitTick;
+                bool struck=feedback&&pass==1&&age>=0&&age<5;
+                int flash=struck&&age<3?(m.criticalTick==m.hitTick?8:m.broken>g.tick?7:6):0;
+                float recoil=struck?(age<2?2:1)*(m==g.boss||m==g.elite?.4f:1):0;
                 if(m.general||m==g.boss&&g.campaign){
                     int row=m.archer?143:m.general?119:191;
                     int phaseIndex=g.tick/4%6;
@@ -172,7 +176,7 @@ public sealed class Actors : MonoBehaviour {
                         row=167;
                         phaseIndex=(18+g.tick-m.fire)/3;
                     }
-                    Draw(m.pos,row+18+phaseIndex,m.general?1.24f:g.Enraged?2.1f:1.85f,0,false,pass==0,false);
+                    Draw(m.pos,row+18+phaseIndex,m.general?1.24f:g.Enraged?2.1f:1.85f,recoil,false,pass==0,false,flash);
                     continue;
                 }
                 if(m==g.elite||m.spirit||m.xp==5||m.gem>=0){
@@ -186,11 +190,20 @@ public sealed class Actors : MonoBehaviour {
                     }
                     if(m==g.elite&&g.hidden)frame+=263-71;
                     else if(m==g.elite&&g.realm>=3)frame+=215-71;
-                    Draw(m.pos,frame,m.gem>=0?.8f+m.gem*.21f:m==g.elite?1.6f+.2f*g.realm:m.spirit?.62f:.87f,0,false,pass==0,g.cave);
+                    Draw(m.pos,frame,m.gem>=0?.8f+m.gem*.21f:m==g.elite?1.6f+.2f*g.realm:m.spirit?.62f:.87f,recoil,false,pass==0,g.cave,flash);
                     continue;
                 }
                 int gait=(g.tick/4+m.entry/3+m.xp)%4;
-                Draw(m.pos,gait==1?21:gait==3?22:20,m==g.boss?3.6f:m.xp==5?2.1f:1.4f,gait%2*2,false,pass==0,g.cave);
+                Draw(m.pos,gait==1?21:gait==3?22:20,m==g.boss?3.6f:m.xp==5?2.1f:1.4f,gait%2*2+recoil,false,pass==0,g.cave,flash);
+            }
+            if(pass==1&&feedback&&motion!=null){
+                foreach(var shot in g.fx){
+                    if(shot.skill!=6||shot.until<=g.tick)continue;
+                    int side=HeroMotion.Cardinal(Direction(shot.to-shot.from),motion.Facing);
+                    int frame=HeroMotion.First+side/2*HeroMotion.Stride+HeroMotion.Cast+1;
+                    int strength=shot.until-g.tick;
+                    Draw(shot.from,frame,SwordImmortal.Scale,0,false,false,g.cave,strength>8?5:strength>4?4:3);
+                }
             }
             if(pass==1&&trailOwner!=null){
                 int d=Direction(trailEnd-trailStart);

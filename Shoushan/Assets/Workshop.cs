@@ -39,7 +39,11 @@ public sealed partial class Game {
     void ApplyWorkshop(int action){
         var g=run;
         if(action==0)receipt=g.Wear(family,slot)?"已装备 · "+Defense.ItemNames[family,slot]:"尚未获得这件装备";
-        else if(action==1)receipt=g.Temper(slot)?"部位强化成功":g.worn[slot]<0?"请先装备":g.temper[slot]>=5?"已强化至上限":"灵石不足";
+        else if(action==1){
+            SyncMotion();
+            if(g.Temper(slot)){receipt="部位强化成功";tempered=slot;temperTime=Time.unscaledTime;}
+            else{tempered=-1;receipt=g.worn[slot]<0?"请先装备":g.temper[slot]>=5?"已强化至上限":"灵石不足";}
+        }
         else if(action==2)receipt=g.Merge(family,slot)?"合成成功 · 品质提升":"需要两件同品质装备和足够灵晶";
         else if(action==3)
             receipt=g.Buy(family,slot,grade)?"已购入 "+Defense.Qualities[grade]+"·"+Defense.ItemNames[family,slot]:"灵晶不足";
@@ -63,6 +67,7 @@ public sealed partial class Game {
             Text(82,y-5,202,$"{i+1}    {name}",16,slot==i?Ivory:c);
             if(q>=0)Text(82,y+13,202,Defense.Stat(i,q+1+g.temper[i]),12,Jade);
         }
+        if(tempered>=0&&pageOwner==g&&Progress(temperTime,.4f)<1)Sweep(SlotRow(tempered),Progress(temperTime,.4f));
         InkPanel(319,59,316,362);
         Text(319,65,316,"Q / E   切换套装    ·    背包含穿戴件",14,Gold);
         for(int f=0;f<2;f++){

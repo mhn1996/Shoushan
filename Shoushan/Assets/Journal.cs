@@ -54,13 +54,54 @@ public sealed partial class Game {
             if(!battle.TryGround(from,run.cave,battle.Landing(from,run.cave),out var o))return;
             Vector2 q=Vector2.Lerp(from,to,Mathf.Clamp01((14-remaining)*.13f));
             Vector2 end=battle.TryGround(q,run.cave,battle.Landing(q,run.cave),out var e)?e:o;
-            Line(o,end,3,Jade);Gem(o,10,Gold);return;
+            if(classicFx){Line(o,end,3,Jade);Gem(o,10,Gold);return;}
+            float fade=Mathf.Min(1,remaining/5f);
+            Vector2 axis=(end-o).normalized,normal=new Vector2(-axis.y,axis.x);
+            Line(o,end,4,new Color(.16f,.91f,.79f,.26f*fade));
+            Line(o,end,1.2f,new Color(.8f,1,.93f,.9f*fade));
+            var tip=end+axis*11;
+            Line(end-axis*7,tip,3,new Color(.66f,.97f,1,fade));
+            Line(end-axis*5-normal*4,end-axis*5+normal*4,2,new Color(1,.78f,.34f,fade));
+            Gem(o,8*fade,Gold);return;
         }
         float age=1-remaining/15f;bool bell=skill==4;
         float r=(bell?245:164)*Mathf.Sqrt(age);
         var color=bell?Hex("FFDA91"):Hex("FF8253");color.a=1-age*.8f;
         WorldRing(from,r,color,run.cave,2.0f);
         if(bell)WorldRing(from,r*.79f,color,run.cave,1.7f);
+        if(!classicFx&&battle.TryGround(from,run.cave,battle.Landing(from,run.cave),out var center)){
+            float k=battle.GroundScale(from,run.cave);
+            if(bell){
+                // Nested gold arches with a swinging clapper.
+                var crown=center-Vector2.up*(83+age*12)*k;
+                Glow(crown+Vector2.up*14*k,28*k,new Color(1,.66f,.18f,.53f*(1-age)));
+                Gem(crown-Vector2.up*3*k,6*k,color);
+                Line(crown+new Vector2(-14,18)*k,crown+new Vector2(14,18)*k,1.6f,color);
+                for(int side=-1;side<=1;side+=2){
+                    var shoulder=crown+new Vector2(12*side,5)*k;
+                    var rim=crown+new Vector2(18*side,24)*k;
+                    Line(crown,shoulder,2,color);Line(shoulder,rim,2,color);
+                    Line(rim,crown+Vector2.up*24*k,2,color);
+                }
+                Gem(crown+new Vector2(5*Mathf.Sin(age*10),28)*k,6*k,color);
+            }else{
+                // Five radiating fissures follow terrain height.
+                for(int j=-2;j<=2;j++){
+                    var dir=new Vector2(Mathf.Sin(j*.51f),Mathf.Cos(j*.51f));
+                    var knee=from+(dir*.56f+new Vector2(dir.y,-dir.x)*.09f)*r;
+                    var joint=WorldPoint(knee,run.cave);
+                    var edge=WorldPoint(from+dir*r,run.cave);
+                    Line(center,joint,4,color);Line(joint,edge,2,color);
+                    Glow(joint,17*k,new Color(1,.28f,.06f,.48f*(1-age)));
+                    for(int n=0;n<3;n++){
+                        var stone=Vector2.Lerp(joint,edge,(n+1)*.24f);
+                        stone.y-=Mathf.Sin(age*Mathf.PI)*(8+4*n)*k;
+                        Gem(stone,6*k*(1-age),Soot);
+                        Gem(stone-Vector2.up*2,4*k*(1-age),color);
+                    }
+                }
+            }
+        }
         for(int i=0;i<12;i++){
             float a=i*Mathf.PI/6;
             var ray=new Vector2(Mathf.Cos(a),Mathf.Sin(a));

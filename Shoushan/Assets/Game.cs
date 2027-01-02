@@ -28,7 +28,7 @@ public sealed partial class Game : MonoBehaviour {
         var body=battle.Ground(run.hero,run.cave,battle.Landing(run.hero,run.cave))+Vector3.up*.6f;
         battle.TryView(body,out var vp);
         lens.SetVector("_Hero",new Vector4(vp.x,vp.y,0,0));
-        actors.Render(run,walking,facing);
+        actors.Render(run,walking,facing,!classicFx);
     }
     void Chart(){
         Heading("守山图","银杏","Tab  /  返回");
@@ -133,6 +133,7 @@ public sealed partial class Game : MonoBehaviour {
         Destroy(display);Destroy(lens);
         if(actors)Destroy(actors.gameObject);
 
+        Destroy(strikeFrames);Destroy(frostFrames);
         ReleaseInk();
         Destroy(font);Destroy(shade);Destroy(glint);Time.timeScale=1;
     }
@@ -186,13 +187,23 @@ public sealed partial class Game : MonoBehaviour {
             dir=(bWorld-aWorld).normalized;
             normal=new Vector2(dir.y,-dir.x);
         }
+        if(!classicFx){
+            foreach(var hit in run.impacts){
+                if(hit.skill!=0||hit.point!=end)continue;
+                bWorld-=Vector2.up*(hit.elevation*battle.GroundScale(end,run.cave));
+                break;
+            }
+            dir=(bWorld-aWorld).normalized;
+            normal=new Vector2(dir.y,-dir.x);
+        }
         float height=Mathf.Min(26,14*depth);
         Vector2 Flight(float u)=>Vector2.Lerp(aWorld,bWorld,u)+normal*(Mathf.Sin(u*Mathf.PI)*height);
         Vector2 tip=Flight(t);
         for(int j=1;j<=5;j++){
             var a=Flight(t*(j-1)/5);
             var b=Flight(t*j/5);
-            Line(a,b,6,new Color(.14f,.97f,.76f,.13f));
+            float tail=classicFx?1:Mathf.Lerp(.12f,1,j/5f);
+            Line(a,b,6*tail,new Color(.14f,.97f,.76f,.13f*tail));
             Line(a,b,1.4f,new Color(.6f,1,.9f,j*.15f));
         }
         var axis=(tip-Flight(Mathf.Max(0,t-.08f))).normalized;
@@ -201,7 +212,7 @@ public sealed partial class Game : MonoBehaviour {
         Line(hilt-axis*6,hilt,3,Gold);
         Line(hilt,tip,Mathf.Max(3.5f,5*depth),Jade);Line(hilt,tip,Mathf.Max(1.5f,2*depth),Color.white);
         Line(hilt-cross*5,hilt+cross*5,2,Gold);
-        if(t>.85f)for(int j=0;j<6;j++){
+        if(classicFx&&t>.85f)for(int j=0;j<6;j++){
             float a=j*Mathf.PI/3;
             var ray=new Vector2(Mathf.Cos(a),Mathf.Sin(a))*battle.GroundScale(end,run.cave);
             Line(bWorld+ray*6,bWorld+ray*14,1.5f,Gold);
@@ -215,9 +226,15 @@ public sealed partial class Game : MonoBehaviour {
         Application.targetFrameRate=60;
         legacy=Flag("-m0");
         if(!legacy){
-            SetupLens();SetupUI();actors=new GameObject("角色").AddComponent<Actors>();battle=actors.gameObject.AddComponent<BattleProjection>();battle.Attach(GetComponent<Camera>());actors.Attach(battle);
+            SetupLens();SetupUI();SetupEffects();actors=new GameObject("角色").AddComponent<Actors>();battle=actors.gameObject.AddComponent<BattleProjection>();battle.Attach(GetComponent<Camera>());actors.Attach(battle);
         }
         font=Font.CreateDynamicFontFromOSFont(new[]{"KaiTi","STKaiti","Kaiti SC","SimSun"},96);
+        if(Flag("-reviewFX")&&!legacy){
+            reviewing=true;Application.runInBackground=true;
+            yield return null;yield return ReviewEffects();
+            if(!reviewFailed)Debug.Log("Effects review PASS");
+            Application.Quit(reviewFailed?1:0);yield break;
+        }
         if(Flag("-reviewHeroC")&&!legacy){
             reviewing=true;Application.runInBackground=true;
             yield return null;yield return ReviewHero();
@@ -435,16 +452,16 @@ public sealed partial class Game : MonoBehaviour {
         if(!legacy){
             if(run.Done)return;
             if(run.reward){
-                if(Input.GetKeyDown(KeyCode.Alpha1))run.Equip(0);
-                else if(Input.GetKeyDown(KeyCode.Alpha2))run.Equip(1);
-                else if(Input.GetKeyDown(KeyCode.Alpha3))run.Equip(2);
+                if(Input.GetKeyDown(KeyCode.Alpha1))EquipRelic(0);
+                else if(Input.GetKeyDown(KeyCode.Alpha2))EquipRelic(1);
+                else if(Input.GetKeyDown(KeyCode.Alpha3))EquipRelic(2);
                 return;
             }
             if(run.pick){
-                if(Input.GetKeyDown(KeyCode.Z))run.Lock(0);
-                else if(Input.GetKeyDown(KeyCode.X))run.Lock(1);
-                else if(Input.GetKeyDown(KeyCode.C))run.Lock(2);
-                else if(Input.GetKeyDown(KeyCode.F))run.Wash();
+                if(Input.GetKeyDown(KeyCode.Z))LockOffer(0);
+                else if(Input.GetKeyDown(KeyCode.X))LockOffer(1);
+                else if(Input.GetKeyDown(KeyCode.C))LockOffer(2);
+                else if(Input.GetKeyDown(KeyCode.F))WashOffers();
                 else if(Input.GetKeyDown(KeyCode.Alpha1))run.Choose(0);
                 else if(Input.GetKeyDown(KeyCode.Alpha2))run.Choose(1);
                 else if(Input.GetKeyDown(KeyCode.Alpha3))run.Choose(2);
@@ -461,7 +478,7 @@ public sealed partial class Game : MonoBehaviour {
             if(Input.GetKeyDown(KeyCode.Alpha7))run.Mine(0);
             else if(Input.GetKeyDown(KeyCode.Alpha8))run.Mine(1);
             else if(Input.GetKeyDown(KeyCode.Alpha9))run.Mine(2);
-            if(Input.GetKeyDown(KeyCode.B))run.Forge();
+            if(Input.GetKeyDown(KeyCode.B))ForgeBlade();
             if(Input.GetKeyDown(KeyCode.V))run.Repair();
             if(Input.GetKeyDown(KeyCode.LeftShift))DashWithTrail(dir);
             AdvanceBattle(dir,Time.deltaTime);
@@ -570,8 +587,18 @@ public sealed partial class Game : MonoBehaviour {
         if(trial.Done) Panel(trial.hp>0?"山门无恙":"阵眼已破","按 R 重开");
     }
     void DrawDefense(){
+        SyncMotion();
         var g=run;
         var danger=Hex("FF8868");
+        foreach(var e in g.fx){
+            if(e.until<=g.tick)continue;
+            if(e.skill>=4)ArtEffect(e.skill,e.from,e.to,e.until-g.tick);
+            if(e.skill==0)FlyingSword(e.from,e.to,(7+g.tick-e.until)/6f);
+            if(classicFx&&e.skill==1)Thunder(e.to,e.until-g.tick);
+            if(classicFx&&e.skill==2)Frost(e.to,e.until-g.tick);
+            if(e.skill==3)WorldRing(e.to,82,new Color(.4f,.9f,.72f,.61f),g.cave);
+        }
+        if(!classicFx)DrawImpacts(g);
         var original=GUI.matrix;
         if(!g.cave&&g.boss!=null&&g.tick>=g.strikeTick-30){
             WorldRing(g.strike,g.StrikeRadius,danger,g.cave,2.0f);
@@ -604,19 +631,16 @@ public sealed partial class Game : MonoBehaviour {
             }
             float size=m==g.boss?36:m.general?32:m.xp==5?21:14;
             float bottom=at.y-(size*1.25f+4f)*depth;
-            if(m.slow>g.tick)Box(at.x-8*depth,at.y+2*depth,16*depth,2,Jade);
+            if(m.slow>g.tick){
+                float chill=Mathf.Clamp01((m.slow-g.tick)/10f);
+                var frost=new Color(.42f,.91f,1,chill);
+                Box(at.x-8*depth,at.y+2*depth,16*depth,2,frost);
+                if(!classicFx)Gem(at+Vector2.up*3*depth,5*depth,frost);
+            }
             if(m.hp<m.max||m.general){
                 Box(at.x-13,bottom,26,3,Ink);
                 Box(at.x-13,bottom,26*m.hp/m.max,3,m.broken>g.tick?Gold:danger);
             }
-        }
-        foreach(var e in g.fx){
-            if(e.until<=g.tick)continue;
-            if(e.skill>=4)ArtEffect(e.skill,e.from,e.to,e.until-g.tick);
-            if(e.skill==0)FlyingSword(e.from,e.to,(7+g.tick-e.until)/6f);
-            if(e.skill==1)Thunder(e.to,e.until-g.tick);
-            if(e.skill==2)Frost(e.to,e.until-g.tick);
-            if(e.skill==3)WorldRing(e.to,82,new Color(.4f,.9f,.72f,.61f),g.cave);
         }
         if(!g.cave){
             for(int i=0;i<35;i++){
@@ -639,7 +663,7 @@ public sealed partial class Game : MonoBehaviour {
         string place=g.elite!=null?"松隐洞 · 试炼":g.cave?Caves[0]+(g.mine>=0?" · "+Defense.GemNames[g.mine]:g.treasure?" · 盗灵妖":g.large?" · 紫蝠":" · 小妖"):"银杏山门";
         if(g.pick){DrawCards(g);return;}
         if(g.reward){DrawRelics(g);return;}
-        if(!g.Done)Status(g,place);
+        if(!g.Done){Status(g,place);ResultMotion();}
         if(!g.Paused&&!g.cave&&g.boss!=null){
             Frame(248,13,412,46);
             Text(248,11,412,$"{(g.Enraged?"狂暴":"决战")}    /    幽冥妖王     {Mathf.CeilToInt(g.boss.hp)} / {g.boss.max}    ·    {g.Duration-g.Seconds} 秒",16,Gold);
@@ -742,6 +766,7 @@ public sealed partial class Game : MonoBehaviour {
             Text(x,273,266,$"{s+1}   {Defense.GearNames[s]}   +{g.gear[s]} → +{g.gear[s]+1}",19,Gold);
             Text(x,316,266,GearEffects[s],15,Color.white);
         }
+        RewardMotion(g);
         WashBand(165,405,630,43);
         Text(0,407,960,"按 1、2、3 任选一件    ·    每件最多强化三次    ·    本局生效",16,Jade);
     }

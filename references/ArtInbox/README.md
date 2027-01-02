@@ -4,8 +4,12 @@
 
 - 标题沿用原 Pacific AI Qwen 的 Title-Qwen.png 对应 TitleQwen.jpg。保留原图比例。
 - Skills-Qwen.png 与 Gear-Qwen.png 由 Pacific AI Qwen 按原创文字描述生成。游戏使用 Resources/SkillsQwen.png 与 GearQwen.png，分别按一行三列和三行四列采样。未上传第三方资源包。
-- Hero-Qwen.png 是本轮文字生成的三视图，仅作内部设计参考。实机帧为 SwordImmortal.cs 独立绘制。技能命中与闪避使用程序绘制。
+- Hero-Qwen.png 是本轮文字生成的三视图，仅作内部设计参考。实机使用 C 版 HeroC.bytes，SwordImmortal.cs 保留作回退。
 - DS 旧 UiPack.png 及其 meta 已移出 Resources，留在 .local/history/builds/HarnessStudy/pre-ui-repair。以下候选包本轮均未接入。
+
+## 第五阶段 · 像素特效
+
+[PVFX Foundry](https://nerijs.itch.io/pvfx-foundry) 由 nerijs / Studio Deimos 发布，作者标注 CC0 1.0。使用本机 references/ForgeStudy/PVFX/ 中 lightning-strike.lit.webp 与 ice-shard-impact.lit.webp 的透明帧。使用 tools/import-vfx.py 解码为原始 RGBA，按帧、自上而下排列，分别保存在 Resources/StormStrike.bytes（96×128，18 帧）和 FrostBurst.bytes（70×66，14 帧）。Unity 端由 CombatEffects.cs 调整时序和显示尺寸。项目不分发第三方编辑器、导入器或配方脚本。源预览仅本机留存，仓库中已含运行所需数据，构建无需再次导入。
 
 ## 早期候选包与许可
 

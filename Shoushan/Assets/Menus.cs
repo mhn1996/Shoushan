@@ -144,7 +144,7 @@ public sealed partial class Game {
         if(!run.Paused&&Click(PauseKey)){OpenPause();return true;}
         if(Input.GetMouseButtonDown(0)){
             for(int i=0;i<3;i++){
-                if(run.reward&&Click(new Rect(63+284*i,188,266,190))){run.Equip(i);return true;}
+                if(run.reward&&Click(new Rect(63+284*i,188,266,190))){EquipRelic(i);return true;}
             }
             if(run.pick)return CardInput(Pointer);
             bool modal=help||inventory||journal||chart||inspect||run.pick||run.reward||run.Done;

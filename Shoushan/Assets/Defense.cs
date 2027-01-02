@@ -5,6 +5,8 @@ public sealed partial class Defense {
     public class Mob {
         public Vector2 pos;
         public float hp,max,speed;
+        internal int hitTick=-100,criticalTick=-100;
+        internal bool lastCritical;
         public bool spirit,general,archer;
         public int fire,stun,gem=-1;
         public float armorLoss;
@@ -73,7 +75,7 @@ public sealed partial class Defense {
         if(elite!=null)EndTrial(false);
         pending=-1;
         cave=!cave;
-        fx.Clear();
+        fx.Clear();impacts.Clear();
         hero=cave?Center:Ridge.Guard;
         if(!cave) returns++;
     }
@@ -101,7 +103,7 @@ public sealed partial class Defense {
     }
     void ResetRoom(){
         changes.Add($"{Seconds}s{(mine>=0?GemNames[mine]:treasure?"财":large?"大":"小")}");
-        room.Clear();fx.Clear();
+        room.Clear();fx.Clear();impacts.Clear();
         batchKills=0;clearTime=0;nextCheck=training;
     }
     public void Dash(Vector2 dir){
@@ -205,8 +207,10 @@ public sealed partial class Defense {
     }
     // 衍生伤害也只走结算，不再触发施法。
     void Hit(Mob m,float power,int s){
+        m.lastCritical=false;
         if(m.hp<=0)return;
-        if(CritChance>0&&lootRandom.Next(100)<CritChance)power*=2;
+        m.hitTick=tick;
+        if(CritChance>0&&lootRandom.Next(100)<CritChance){power*=2;m.criticalTick=tick;m.lastCritical=true;}
         m.hp-=power*(1+.08f*forge+.01f*DamageBonus)*(m.broken>tick?.8f+.2f*m.armorLoss:.8f);
         if(m.hp>0)return;
         kills++;
@@ -235,15 +239,19 @@ public sealed partial class Defense {
         int power=s==0?14+12*(rank-1):s==1?34*rank:17*rank;
         int count=s==0?1+rank/2+(suits[0]==6?3:0):s==1?3:targets.Count;
         cooldown[s]=Mathf.RoundToInt(Period[s]*(1-.08f*gear[0]));casts[s]++;
-        if(traits.Contains(4)&&rng.NextDouble()<.2+.05*grades[s,4])power*=2;
+        bool focus=traits.Contains(4)&&rng.NextDouble()<.2+.05*grades[s,4];
+        if(focus)power*=2;
         if(traits.Contains(1))life=Mathf.Min(MaxLife,life+3+grades[s,1]);
         bool echo=traits.Contains(3)&&casts[s]%3==0;
         for(int i=0;i<Mathf.Min(count,targets.Count);i++){
             var m=targets[i];
             if(traits.Contains(2)){m.broken=tick+90;m.armorLoss=.15f+.1f*grades[s,2];}
             if(s==2)m.slow=tick+42;
+            if(focus)m.criticalTick=tick;
             Hit(m,power,s);
+            bool critical=focus||m.lastCritical;
             if(echo)Hit(m,power*(.5f+.15f*grades[s,3]),s);
+            RecordImpact(m,s,critical||m.lastCritical);
             fx.Add((s,hero,m.pos,tick+6));
         }
         if(traits.Contains(0)){
@@ -273,6 +281,7 @@ public sealed partial class Defense {
             if(!cave&&Vector2.Distance(hero,Home)<130)life=Mathf.Min(MaxLife,life+2);
         }
         dash--;invulnerable--;Move(dir,(235f+gear[2]*16+strength[3]*5)/30);
+        while(impacts.Count>0&&tick-impacts[0].start>=13)impacts.RemoveAt(0);
         while(fx.Count>0&&fx[0].until<=tick)fx.RemoveAt(0);
         TrackSeals();
         Events();
