@@ -144,13 +144,85 @@ function westPose(p,row,i){
 const strike=[[31,22,39,17],[27,26,25,36],[26,27,23,37],[29,26,33,35]]
 const raise=[[16,23,9,18],[17,16,19,6],[16,17,16,7],[17,24,9,29]]
 const rush=[[31,26,39,30],[31,23,39,16],[32,24,41,20],[31,26,38,32]]
-const stride=[2,1,0,-1,-2,-1,0,1]
+// Front/back steps: the planted foot supports a stable robe. The passing
+// knee lifts its own hem and folds. Never drive both outer edges by stride.
+function walkVertical(north,i){
+ const src=north?back:front
+ const phase=(i+(north?4:0))%8
+ const bob=[1,1,0,0,1,1,0,0][phase]
+ const hair=[0,0,1,1,0,0,-1,-1][phase]
+ const swing=[1,1,0,-1,-1,-1,0,1][phase]
+ const fold=[-1,-1,0,0,1,1,0,0][phase]
+ const lifts=[0,0,0,0,1,2,3,1]
+ const left=lifts[phase],right=lifts[(phase+4)%8]
+ // Alternate heel and toe. Lifted shoes move inwards below the knee.
+ for(const side of [-1,1]){
+  const lift=side<0?left:right
+  const foot=24+side*(lift>=2?2:3),sole=38-lift
+  const x=foot-2
+  for(let y=sole-4;y<=sole;y++)line(0,x,y,x+3,y)
+  line(2,x+1,sole,x+2,sole)
+  line(north?5:7,x+1,sole-1,x+2,sole-1)
+  line(north?2:5,x+1,sole-2,x+2,sole-2)
+  if(!lift)dot(x+1,sole-1,8)
+ }
+ // Paneled silk. Waist stays at x=24. Shadows change places with the knees.
+ const waist=22+bob
+ const l=36-Math.min(2,left),r=36-Math.min(2,right)
+ const knee=24+fold
+ poly(1,20,waist,27,waist,30,32,30,r-1,27,r,24,36,20,l,17,l-1,17,32)
+ poly(5,21,waist,26,waist,29,32,29,r-1,knee,35,18,l-1,18,32)
+ for(const side of [-1,1]){
+  const hem=side<0?l:r,outer=side<0?18:29
+  const inner=knee+(side<0?-1:0),raised=hem<36
+  poly(raised?6:7,inner,waist+1,inner+side*2,waist+1,outer,hem-2,inner+side*2,hem-1,inner,hem-1)
+  line(raised?4:5,inner+side,waist+4,outer-side,hem-2)
+  line(raised?7:8,inner+side,waist+6,inner+side,hem-1)
+  line(6,outer,hem-2,inner+side*3,hem-1)
+  if(raised)line(7,inner+side,hem-4,outer-side,hem-3)
+ }
+ line(north?5:2,24,waist+1,knee,35)
+ if(!north){
+  for(const side of [-1,1]){
+   const x=24+side*2+fold, y=30+side+fold*side
+   line(15,24+side,waist,x,y);line(16,23+side,waist,x-1,y-1)
+   dot(x-1,y,0)
+  }
+ }
+ // Retain the approved collar, face and crown. Hair tips lag the shoulders.
+ for(let y=4;y<=22;y++)for(let x=12;x<=34;x++){
+  const lock=y>=14&&y<=19&&(north?x>=29:x<=18)
+  stamp(src,x,y,x+(lock?hair:0),y+bob)
+ }
+ // Shoulders remain fixed. Sleeves overlap the waist and travel in opposition.
+ for(const side of [-1,1]){
+  const sword=side===(north?-1:1)
+  const dy=(sword?swing:-swing)*(north?-1:1)
+  const hand=26+dy
+  const outer=side<0?16:31,inside=outer-side*4
+  const top=20+bob
+  poly(1,inside,top-1,outer-side*2,top,outer,hand-2,outer,hand,outer-side*2,hand+1,inside,hand)
+  poly(5,inside,top,outer-side,hand-3,outer-side,hand,inside-side,hand-1)
+  poly(7,inside,top,inside,hand-3,outer,hand-1,outer-side,hand-3)
+  line(6,inside,top+2,outer-side,hand-2)
+  line(2,outer-side,hand,inside,hand-2)
+  if(!sword){
+   dot(outer-side*2,hand, north?4:10)
+   dot(outer-side*3,hand-1,north?5:11)
+  }
+ }
+ const x=north?17:30,y=26+(north?-swing:swing)
+ const a=north?12:35,b=y+8
+ blade(x,y,a,b)
+ return [x,y,a,b]
+}
 function vertical(north,row,i){
  const src=north?back:front, sign=north?-1:1
- const phase=(i+(north?4:0))%8, step=row===1?stride[phase]:0
+ if(row===1)return walkVertical(north,i)
+ const phase=(i+(north?4:0))%8
  const dip=[[0,0,-1,0],[0,1,0,-1,0,1,0,-1],[1,0,2,1],[2,4,3,1]][row][i]
- const shift=row===1?Math.sign(step):row===2?[0,-1,0,1][i]*sign:0
- const hair=row===0?[0,1,1,0][i]:row===1?[0,1,1,0,-1,-1,0,0][phase]:[0,2,1,0][i]
+ const shift=row===2?[0,-1,0,1][i]*sign:0
+ const hair=row===0?[0,1,1,0][i]:[0,2,1,0][i]
  if(row===0){
   for(let y=4;y<39;y++)for(let x=10;x<38;x++){
    const tail=y>=12&&y<=19&&(north?x>=29:x<=18)
@@ -161,10 +233,10 @@ function vertical(north,row,i){
   return north?[17,26,12,i>=2?33:34]:[30,26,35,33]
  }
  const mid=24+shift, waist=23+round(dip*.6)
- const lift=row===1?[0,1,3,2,0,0,0,0]:row===3?[0,2,1,0,0,0,0,0]:[0,0,0,0,0,0,0,0]
- const spread=row===1?3:row===2?5:4
+ const lift=row===3?[0,2,1,0,0,0,0,0]:[0,0,0,0,0,0,0,0]
+ const spread=row===2?5:4
  const lowL=38-lift[phase],lowR=38-lift[(phase+4)%8]
- const flare=row===3?[1,4,3,1][i]:row===2?[0,2,2,1][i]:Math.abs(step)
+ const flare=row===3?[1,4,3,1][i]:[0,2,2,1][i]
  for(const side of [-1,1]){
   const x=24+side*spread,y=side<0?lowL:lowR
   poly(0,x-2,y-3,x+1,y-3,x+2,y,x-2,y)
@@ -186,12 +258,12 @@ function vertical(north,row,i){
  if(!north){
   line(1,mid-2,18+dip,mid+1,21+dip);line(2,mid+2,18+dip,mid-2,waist)
   for(const side of [-1,1]){
-   const x=mid+side*2+step+flare
+   const x=mid+side*2+flare
    line(15,mid+side,waist,x,31+side);line(16,mid+side+1,waist,x+1,31+side)
   }
  }
  line(15,mid-4,waist,mid+3,waist);line(16,mid-3,waist-1,mid+3,waist-1);dot(mid,waist-1,17)
- const keys=row===2?(north?raise:strike)[i]:row===3?rush[i]:[31+shift,26+step,36+shift+step,33+step]
+ const keys=row===2?(north?raise:strike)[i]:rush[i]
  let [x,y,a,b]=keys
  if(north&&row!==2){x=47-x;a=47-a}
  function arm(side,u,v){
@@ -202,7 +274,7 @@ function vertical(north,row,i){
   line(6,root,top+3,u-side,hem-2);line(1,u-1,v,u+1,v-1)
   dot(u,v,10);dot(u,v-1,11)
  }
- arm(-sign,row===2?mid-sign*4:mid-sign*(6+flare),row===2?22+dip:26-step)
+ arm(-sign,row===2?mid-sign*4:mid-sign*(6+flare),row===2?22+dip:26)
  arm(sign,x,y)
  if(north)blade(x,y,a,b)
  for(let v=4;v<=19;v++)for(let u=12;u<=34;u++){
@@ -229,7 +301,7 @@ for(let d=0;d<4;d++)for(let row=0;row<4;row++)rows[row].forEach((p,i)=>{
  PNG.bitblt(frame,sheet,0,0,w,h,w*i,y)
  metadata.push({action:['idle','walk','cast','dash'][row],direction:d*2,index:i,rect:[w*i,y,w,h],pivot:[24,39],grip:keys.slice(0,2),tip:keys.slice(2),ticks:row===0?10:row===1?3:row===2?[1,2,1,2][i]:2,loop:row<2,flip:false})
 })
-const unique=new Set()
+const unique=new Set(),gait={2:[],6:[]}
 for(const m of metadata){
  const [x,y]=m.rect,cell=new PNG({width:w,height:h})
  PNG.bitblt(sheet,cell,x,y,w,h,0,0)
@@ -242,6 +314,15 @@ for(const m of metadata){
  }
  if(Math.floor(Math.max(...solid)/w)!==38)throw Error('Foot drift '+m.rect)
  for(const [x,y] of [m.grip,m.tip])if(!solid.has(y*w+x))throw Error('Anchor '+m.rect)
+ if(m.action==='walk' && gait[m.direction]){
+  // Measure the uninterrupted robe below the knees, excluding the sword.
+  let width=0,run=0
+  for(let x=0;x<w;x++){
+   run=solid.has(33*w+x)?run+1:0
+   width=Math.max(width,run)
+  }
+  gait[m.direction].push(width)
+ }
  const queue=[solid.values().next().value]
  solid.delete(queue[0])
  while(queue.length){
@@ -251,6 +332,10 @@ for(const m of metadata){
  }
  if(solid.size)throw Error('Detached pixels '+m.rect)
  unique.add(cell.data.toString('base64'))
+}
+for(const widths of Object.values(gait)){
+ if(widths.length!==8 || Math.max(...widths)-Math.min(...widths)>1)
+  throw Error('Unstable walking hem '+widths)
 }
 if(unique.size!==80)throw Error('Duplicate or missing frame')
 console.log('Cardinal 80 unique, soles, anchors, alpha, connectivity PASS')
