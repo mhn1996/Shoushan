@@ -7,7 +7,10 @@ public sealed class Actors : MonoBehaviour {
     readonly List<int> tris=new List<int>();
     readonly List<Defense.Mob> visible=new List<Defense.Mob>();
     readonly Mesh mesh=new Mesh();
-    readonly Texture2D[] frames=new Texture2D[383];
+    Texture2D[] frames=new Texture2D[HeroEast.First];
+    HeroEast east;
+    internal int EastFrame {get;private set;}=-1;
+    int trailTick;
     Texture2D atlas;
     Material mat;
     Rect[] rects;
@@ -25,9 +28,26 @@ public sealed class Actors : MonoBehaviour {
         LoadMovement("slime_acid",311);
         LoadMovement("slime_grape",335);
         LoadMovement("slime_honey",359);
+        if(HeroEast.Enabled)frames=HeroEast.Load(frames);
         atlas=new Texture2D(2048,2048,TextureFormat.RGBA32,false);
         rects=atlas.PackTextures(frames,2,2048);
+        if(frames.Length>HeroEast.First){
+            bool exact=true;
+            for(int i=0;i<frames.Length;i++)
+                exact &= Mathf.RoundToInt(rects[i].width*atlas.width)==frames[i].width &&
+                         Mathf.RoundToInt(rects[i].height*atlas.height)==frames[i].height;
+            if(exact){
+                east=new HeroEast();
+                Debug.Log($"Hero C east active 20/20, lossless atlas {atlas.width}x{atlas.height}");
+            }else{
+                Debug.LogWarning("Hero C atlas scaled, using SwordImmortal");
+                for(int i=HeroEast.First;i<frames.Length;i++)Destroy(frames[i]);
+                System.Array.Resize(ref frames,HeroEast.First);
+                rects=atlas.PackTextures(frames,2,2048);
+            }
+        }
         atlas.filterMode=FilterMode.Point;
+        atlas.wrapMode=TextureWrapMode.Clamp;
         mat=new Material(Resources.Load<Shader>("Actors")){mainTexture=atlas};
         mesh.MarkDynamic();
         gameObject.AddComponent<MeshFilter>().sharedMesh=mesh;
@@ -63,7 +83,7 @@ public sealed class Actors : MonoBehaviour {
     int trailEndTick;
     bool trailCave;
     public void StartTrail(Defense g,Vector2 start){
-        trailOwner=g;trailStart=start;trailEnd=g.hero;trailCave=g.cave;trailEndTick=g.tick+8;
+        trailOwner=g;trailTick=g.tick;trailStart=start;trailEnd=g.hero;trailCave=g.cave;trailEndTick=g.tick+8;
     }
     BattleProjection projection;
     Vector3 lastFoot;
@@ -73,14 +93,17 @@ public sealed class Actors : MonoBehaviour {
         if(!projection.TryScreen(lastFoot,out screen))screen=Vector2.zero;
     }
     void Draw(Vector2 q,int frame,float size,float hop,bool flip,bool shadow,bool cave,int kind=0){
+        bool study=frame>=HeroEast.First,hero=study||frame<20;
+        float inset=study?5*size/32:frame>=23?4*size/32:0;
         float w=frames[frame].width*size/32*(flip?-1:1),h=frames[frame].height*size/32;
         var ground=projection.Ground(q,cave,projection.Landing(q,cave));
         var foot=new Vector3(q.x,q.y,cave?1:0);
         Vector3 across=Vector3.right*w;
         if(shadow){
             ground.y+=.018f;
-            Quad(ground-across*(frame<20?.28f:.42f)+Vector3.forward*.22f,across*(frame<20?.56f:.84f),Vector3.back*.44f,new Rect(0,0,1,1),foot,2);
-            Quad(ground-across*.5f,across,new Vector3(.55f,0,-.49f)*h,rects[frame],foot,1);
+            Quad(ground-across*(hero?.28f:.42f)+Vector3.forward*.22f,across*(hero?.56f:.84f),Vector3.back*.44f,new Rect(0,0,1,1),foot,2);
+            var slope=new Vector3(.55f,0,-.49f);
+            Quad(ground-across*.5f-slope*(study?inset:0),across,slope*h,rects[frame],foot,1);
         }else{
             var eye=projection.Eye;
             // Move the entire billboard along the eye rays so screen size and sole stay fixed.
@@ -88,13 +111,23 @@ public sealed class Actors : MonoBehaviour {
             ground=Vector3.Lerp(eye.position,ground,k);
 
             across=eye.right*w*k;
-            Quad(ground-across*.5f+eye.up*(k*(hop-(frame>=23?4*size:0))/32),across,eye.up*(h*k),rects[frame],foot,kind);
-            if(frame<20&&kind==0)lastFoot=(points[points.Count-4]+points[points.Count-3])*.5f;
+            Quad(ground-across*.5f+eye.up*(k*(hop/32-inset)),across,eye.up*(h*k),rects[frame],foot,kind);
+            if(hero&&kind==0)lastFoot=(points[points.Count-4]+points[points.Count-3])*.5f+eye.up*(k*inset);
         }
     }
     static readonly int[] Views={0,1,2,1,0,3,4,3};
     public static int Direction(Vector2 dir)=>Mathf.RoundToInt(Mathf.Atan2(dir.y,dir.x)*4/Mathf.PI)&7;
     static bool Mirror(int d)=>d>=3&&d<=5;
+    internal void ExportEast(){
+        if(east==null)return;
+        var sheet=new Texture2D(8*HeroEast.W,4*HeroEast.H,TextureFormat.RGBA32,false);
+        sheet.SetPixels32(new Color32[sheet.width*sheet.height]);
+        int slot=HeroEast.First;
+        for(int row=0;row<HeroEast.Lengths.Length;row++)
+            for(int col=0;col<HeroEast.Lengths[row];col++)
+                sheet.SetPixels(col*HeroEast.W,(3-row)*HeroEast.H,HeroEast.W,HeroEast.H,frames[slot++].GetPixels());
+        sheet.Apply();Game.Preview(sheet,"hero-east-frames");Destroy(sheet);
+    }
     public void ExportDirections(){
         var sheet=new Texture2D(8*SwordImmortal.W,4*SwordImmortal.H,TextureFormat.RGBA32,false);
         for(int y=0;y<sheet.height;y++)for(int x=0;x<sheet.width;x++){
@@ -118,10 +151,14 @@ public sealed class Actors : MonoBehaviour {
         }
         visible.Sort((a,b)=>a.pos.y.CompareTo(b.pos.y));
         int phase=g.tick/4%4;
-        if(trailOwner!=g||trailCave!=g.cave||trailEndTick<=g.tick)trailOwner=null;
+        if(trailOwner!=g||trailCave!=g.cave||trailEndTick<=g.tick||trailTick>g.tick)trailOwner=null;
+        if(east!=null){
+            EastFrame=east.Sample(g,walking,facing,Direction(trailEnd-trailStart),trailOwner==null?0:trailEndTick-g.tick);
+            facing=east.Facing;
+        }
         bool casting=g.fx.Count>0;
         int pose=casting?3:!walking?0:phase==1?1:phase==3?2:0;
-        if(!walking&&casting){
+        if(east==null&&!walking&&casting){
             var shot=g.fx[0];
             if(shot.to!=shot.from)facing=Direction(shot.to-shot.from);
         }
@@ -158,10 +195,11 @@ public sealed class Actors : MonoBehaviour {
                 int d=Direction(trailEnd-trailStart);
                 for(int i=0;i<3;i++){
                     if(trailEndTick-g.tick<=2*(2-i))continue;
-                    Draw(Vector2.Lerp(trailStart,trailEnd,i/3f),4*Views[d]+1,SwordImmortal.Scale,0,Mirror(d),false,g.cave,3+i);
+                    int echo=east!=null&&d==0?HeroEast.First+HeroEast.Dash+i:4*Views[d]+1;
+                    Draw(Vector2.Lerp(trailStart,trailEnd,i/3f),echo,SwordImmortal.Scale,0,Mirror(d),false,g.cave,3+i);
                 }
             }
-            Draw(g.hero,4*Views[facing]+pose,SwordImmortal.Scale,0,Mirror(facing),pass==0,g.cave);
+            Draw(g.hero,EastFrame>=0?HeroEast.First+EastFrame:4*Views[facing]+pose,SwordImmortal.Scale,0,Mirror(facing),pass==0,g.cave);
         }
         mesh.Clear();mesh.SetVertices(points);mesh.SetUVs(0,uv);mesh.SetUVs(1,feet);mesh.SetTriangles(tris,0);
     }

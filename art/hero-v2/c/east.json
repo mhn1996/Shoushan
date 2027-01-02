@@ -1,0 +1,527 @@
+{
+  "origin": "top-left",
+  "standingHeight": 35,
+  "tickRate": 30,
+  "frames": [
+    {
+      "action": "idle",
+      "direction": 0,
+      "index": 0,
+      "rect": [
+        0,
+        0,
+        48,
+        44
+      ],
+      "pivot": [
+        24,
+        39
+      ],
+      "grip": [
+        29,
+        26
+      ],
+      "tip": [
+        34,
+        34
+      ],
+      "ticks": 10,
+      "loop": true,
+      "flip": false
+    },
+    {
+      "action": "idle",
+      "direction": 0,
+      "index": 1,
+      "rect": [
+        48,
+        0,
+        48,
+        44
+      ],
+      "pivot": [
+        24,
+        39
+      ],
+      "grip": [
+        29,
+        26
+      ],
+      "tip": [
+        34,
+        34
+      ],
+      "ticks": 10,
+      "loop": true,
+      "flip": false
+    },
+    {
+      "action": "idle",
+      "direction": 0,
+      "index": 2,
+      "rect": [
+        96,
+        0,
+        48,
+        44
+      ],
+      "pivot": [
+        24,
+        39
+      ],
+      "grip": [
+        29,
+        25
+      ],
+      "tip": [
+        34,
+        33
+      ],
+      "ticks": 10,
+      "loop": true,
+      "flip": false
+    },
+    {
+      "action": "idle",
+      "direction": 0,
+      "index": 3,
+      "rect": [
+        144,
+        0,
+        48,
+        44
+      ],
+      "pivot": [
+        24,
+        39
+      ],
+      "grip": [
+        29,
+        25
+      ],
+      "tip": [
+        34,
+        33
+      ],
+      "ticks": 10,
+      "loop": true,
+      "flip": false
+    },
+    {
+      "action": "walk",
+      "direction": 0,
+      "index": 0,
+      "rect": [
+        0,
+        44,
+        48,
+        44
+      ],
+      "pivot": [
+        24,
+        39
+      ],
+      "grip": [
+        30,
+        25
+      ],
+      "tip": [
+        37,
+        32
+      ],
+      "ticks": 3,
+      "loop": true,
+      "flip": false
+    },
+    {
+      "action": "walk",
+      "direction": 0,
+      "index": 1,
+      "rect": [
+        48,
+        44,
+        48,
+        44
+      ],
+      "pivot": [
+        24,
+        39
+      ],
+      "grip": [
+        30,
+        26
+      ],
+      "tip": [
+        37,
+        33
+      ],
+      "ticks": 3,
+      "loop": true,
+      "flip": false
+    },
+    {
+      "action": "walk",
+      "direction": 0,
+      "index": 2,
+      "rect": [
+        96,
+        44,
+        48,
+        44
+      ],
+      "pivot": [
+        24,
+        39
+      ],
+      "grip": [
+        29,
+        26
+      ],
+      "tip": [
+        35,
+        34
+      ],
+      "ticks": 3,
+      "loop": true,
+      "flip": false
+    },
+    {
+      "action": "walk",
+      "direction": 0,
+      "index": 3,
+      "rect": [
+        144,
+        44,
+        48,
+        44
+      ],
+      "pivot": [
+        24,
+        39
+      ],
+      "grip": [
+        28,
+        26
+      ],
+      "tip": [
+        33,
+        34
+      ],
+      "ticks": 3,
+      "loop": true,
+      "flip": false
+    },
+    {
+      "action": "walk",
+      "direction": 0,
+      "index": 4,
+      "rect": [
+        192,
+        44,
+        48,
+        44
+      ],
+      "pivot": [
+        24,
+        39
+      ],
+      "grip": [
+        27,
+        26
+      ],
+      "tip": [
+        32,
+        35
+      ],
+      "ticks": 3,
+      "loop": true,
+      "flip": false
+    },
+    {
+      "action": "walk",
+      "direction": 0,
+      "index": 5,
+      "rect": [
+        240,
+        44,
+        48,
+        44
+      ],
+      "pivot": [
+        24,
+        39
+      ],
+      "grip": [
+        28,
+        27
+      ],
+      "tip": [
+        33,
+        36
+      ],
+      "ticks": 3,
+      "loop": true,
+      "flip": false
+    },
+    {
+      "action": "walk",
+      "direction": 0,
+      "index": 6,
+      "rect": [
+        288,
+        44,
+        48,
+        44
+      ],
+      "pivot": [
+        24,
+        39
+      ],
+      "grip": [
+        29,
+        26
+      ],
+      "tip": [
+        35,
+        34
+      ],
+      "ticks": 3,
+      "loop": true,
+      "flip": false
+    },
+    {
+      "action": "walk",
+      "direction": 0,
+      "index": 7,
+      "rect": [
+        336,
+        44,
+        48,
+        44
+      ],
+      "pivot": [
+        24,
+        39
+      ],
+      "grip": [
+        30,
+        25
+      ],
+      "tip": [
+        37,
+        32
+      ],
+      "ticks": 3,
+      "loop": true,
+      "flip": false
+    },
+    {
+      "action": "cast",
+      "direction": 0,
+      "index": 0,
+      "rect": [
+        0,
+        88,
+        48,
+        44
+      ],
+      "pivot": [
+        24,
+        39
+      ],
+      "grip": [
+        29,
+        23
+      ],
+      "tip": [
+        34,
+        14
+      ],
+      "ticks": 1,
+      "loop": false,
+      "flip": false
+    },
+    {
+      "action": "cast",
+      "direction": 0,
+      "index": 1,
+      "rect": [
+        48,
+        88,
+        48,
+        44
+      ],
+      "pivot": [
+        24,
+        39
+      ],
+      "grip": [
+        34,
+        21
+      ],
+      "tip": [
+        44,
+        20
+      ],
+      "ticks": 2,
+      "loop": false,
+      "flip": false
+    },
+    {
+      "action": "cast",
+      "direction": 0,
+      "index": 2,
+      "rect": [
+        96,
+        88,
+        48,
+        44
+      ],
+      "pivot": [
+        24,
+        39
+      ],
+      "grip": [
+        33,
+        22
+      ],
+      "tip": [
+        43,
+        23
+      ],
+      "ticks": 1,
+      "loop": false,
+      "flip": false
+    },
+    {
+      "action": "cast",
+      "direction": 0,
+      "index": 3,
+      "rect": [
+        144,
+        88,
+        48,
+        44
+      ],
+      "pivot": [
+        24,
+        39
+      ],
+      "grip": [
+        30,
+        24
+      ],
+      "tip": [
+        38,
+        30
+      ],
+      "ticks": 2,
+      "loop": false,
+      "flip": false
+    },
+    {
+      "action": "dash",
+      "direction": 0,
+      "index": 0,
+      "rect": [
+        0,
+        132,
+        48,
+        44
+      ],
+      "pivot": [
+        24,
+        39
+      ],
+      "grip": [
+        30,
+        27
+      ],
+      "tip": [
+        38,
+        32
+      ],
+      "ticks": 2,
+      "loop": false,
+      "flip": false
+    },
+    {
+      "action": "dash",
+      "direction": 0,
+      "index": 1,
+      "rect": [
+        48,
+        132,
+        48,
+        44
+      ],
+      "pivot": [
+        24,
+        39
+      ],
+      "grip": [
+        34,
+        26
+      ],
+      "tip": [
+        44,
+        28
+      ],
+      "ticks": 2,
+      "loop": false,
+      "flip": false
+    },
+    {
+      "action": "dash",
+      "direction": 0,
+      "index": 2,
+      "rect": [
+        96,
+        132,
+        48,
+        44
+      ],
+      "pivot": [
+        24,
+        39
+      ],
+      "grip": [
+        33,
+        26
+      ],
+      "tip": [
+        42,
+        30
+      ],
+      "ticks": 2,
+      "loop": false,
+      "flip": false
+    },
+    {
+      "action": "dash",
+      "direction": 0,
+      "index": 3,
+      "rect": [
+        144,
+        132,
+        48,
+        44
+      ],
+      "pivot": [
+        24,
+        39
+      ],
+      "grip": [
+        31,
+        26
+      ],
+      "tip": [
+        38,
+        33
+      ],
+      "ticks": 2,
+      "loop": false,
+      "flip": false
+    }
+  ]
+}

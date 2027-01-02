@@ -178,6 +178,14 @@ public sealed partial class Game : MonoBehaviour {
         Vector2 dir=(b0-a0).normalized,normal=new Vector2(-dir.y,dir.x);
         if(!battle.TryGround(start,run.cave,battle.Landing(start,run.cave),out var aWorld)||!battle.TryGround(end,run.cave,battle.Landing(end,run.cave),out var bWorld))return;
         float depth=Mathf.Min(battle.GroundScale(start,run.cave),battle.GroundScale(end,run.cave));
+        // The east study launches from the extended blade (44,20), pivot (24,39).
+        // Keep this point fixed through recovery. Hit timing and destination stay unchanged.
+        bool eastCast=actors && actors.EastFrame>=HeroEast.Cast && actors.EastFrame<HeroEast.Dash;
+        if(eastCast){
+            aWorld+=new Vector2(20,-19)*(SwordImmortal.Scale*battle.GroundScale(start,run.cave));
+            dir=(bWorld-aWorld).normalized;
+            normal=new Vector2(dir.y,-dir.x);
+        }
         float height=Mathf.Min(26,14*depth);
         Vector2 Flight(float u)=>Vector2.Lerp(aWorld,bWorld,u)+normal*(Mathf.Sin(u*Mathf.PI)*height);
         Vector2 tip=Flight(t);
@@ -210,6 +218,12 @@ public sealed partial class Game : MonoBehaviour {
             SetupLens();SetupUI();actors=new GameObject("角色").AddComponent<Actors>();battle=actors.gameObject.AddComponent<BattleProjection>();battle.Attach(GetComponent<Camera>());actors.Attach(battle);
         }
         font=Font.CreateDynamicFontFromOSFont(new[]{"KaiTi","STKaiti","Kaiti SC","SimSun"},96);
+        if(Flag("-reviewHeroC")&&!legacy){
+            reviewing=true;Application.runInBackground=true;
+            yield return null;yield return ReviewHero();
+            if(!reviewFailed)Debug.Log("Hero C review PASS");
+            Application.Quit(reviewFailed?1:0);yield break;
+        }
         if(Flag("-review")&&!legacy){
             reviewing=true;yield return null;yield return Review();
             if(!reviewFailed)Debug.Log("Review PASS 34");Application.Quit(reviewFailed?1:0);yield break;
